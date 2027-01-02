@@ -70,7 +70,7 @@ class sql_par_list
      */
     function add_by_name(?sql_par $par): void
     {
-        if (!in_array($par->name, $this->names())) {
+        if ($par != null and !in_array($par->name, $this->names(), true)) {
             $this->lst[] = $par;
         }
     }
@@ -80,13 +80,14 @@ class sql_par_list
      */
     function names(): array
     {
-        $result = [];
+        $seen = [];
         foreach ($this->lst as $sql_par) {
-            if (!in_array($sql_par->name, $result)) {
-                $result[] = $sql_par->name;
+            if (!isset($seen[$sql_par->name])) {
+                $seen[$sql_par->name] = true;
             }
         }
-        return $result;
+        // array_keys returns a numeric name e.g. "2019" as int
+        return array_map('strval', array_keys($seen));
     }
 
     /**
@@ -94,13 +95,13 @@ class sql_par_list
      */
     function object_names(): array
     {
-        $result = [];
+        $seen = [];
         foreach ($this->lst as $sql_par) {
-            if (!in_array($sql_par->obj_name, $result)) {
-                $result[] = $sql_par->obj_name;
+            if (!isset($seen[$sql_par->obj_name])) {
+                $seen[$sql_par->obj_name] = true;
             }
         }
-        return $result;
+        return array_map('strval', array_keys($seen));
     }
 
     /**
